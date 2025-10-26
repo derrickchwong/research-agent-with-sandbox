@@ -1,7 +1,102 @@
 # research-agent
 
-A base ReAct agent built with Google's Agent Development Kit (ADK)
+A multi-agent system specialized for **Hong Kong Stock Market Research**, built with Google's Agent Development Kit (ADK) and integrated with AIO Sandbox MCP tools.
+
 Agent generated with [`googleCloudPlatform/agent-starter-pack`](https://github.com/GoogleCloudPlatform/agent-starter-pack) version `0.17.5`
+
+## Overview
+
+This project implements a sophisticated multi-agent system for comprehensive Hong Kong stock market analysis. The system consists of 6 specialized agents that work together to provide:
+
+- **Real-time market data** from HKEX, Yahoo Finance HK, and AAStocks
+- **News sentiment analysis** from SCMP, Bloomberg HK, and Reuters
+- **Financial report analysis** with ratio calculations and earnings insights
+- **Regulatory monitoring** of HKEX announcements and SFC filings
+- **Technical analysis** with chart patterns and trading signals
+- **Intelligent orchestration** that coordinates all agents and synthesizes insights
+
+### Multi-Agent Architecture (ADK Pattern)
+
+This system uses Google ADK's official multi-agent pattern with a root agent that coordinates sub-agents.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│          hk_stock_research_agent (Root Agent)                │
+│                 (Gemini 2.5 Pro)                             │
+│                                                              │
+│  • Receives all user queries                                 │
+│  • Delegates to sub-agents using transfer_to_agent()        │
+│  • Synthesizes results from context.state                    │
+│  • Generates comprehensive reports                           │
+│                                                              │
+│  sub_agents = [                                              │
+│    market_data_agent,        ─────┐                         │
+│    news_sentiment_agent,     ─────┤                         │
+│    financial_report_agent,   ─────┼─────────┐               │
+│    regulatory_agent,         ─────┤         │               │
+│    technical_analysis_agent  ─────┘         │               │
+│  ]                                           │               │
+└──────────────────────────────────────────────┼───────────────┘
+                                               │
+        ┌──────────────────────────────────────┘
+        │
+        │  ┌─────────────────────┐
+        ├──│ market_data_agent   │ (Flash) → Stock prices, indices
+        │  └─────────────────────┘
+        │  ┌─────────────────────┐
+        ├──│ news_sentiment_agent│ (Flash) → News analysis
+        │  └─────────────────────┘
+        │  ┌─────────────────────┐
+        ├──│ financial_report_agent│ (Flash) → Earnings, ratios
+        │  └─────────────────────┘
+        │  ┌─────────────────────┐
+        ├──│ regulatory_agent    │ (Flash) → HKEX announcements
+        │  └─────────────────────┘
+        │  ┌─────────────────────┐
+        └──│ technical_analysis_agent│ (Flash) → RSI, MACD, signals
+           └─────────────────────┘
+                    │
+        ┌───────────▼──────────────────────────────────┐
+        │    Sandbox MCP Tools (localhost:8080)        │
+        │  • Browser (navigate, scrape, interact)      │
+        │  • Shell (data processing, curl, jq)         │
+        │  • File (storage, caching)                   │
+        │  • Jupyter (analytics, visualization)        │
+        └──────────────────────────────────────────────┘
+```
+
+**How it works:**
+1. User sends query to `hk_stock_research_agent` (root)
+2. Root agent determines which sub-agents are needed
+3. Root calls `transfer_to_agent(agent_name="market_data_agent")` etc.
+4. Each sub-agent uses sandbox MCP tools and saves results to `context.state`
+5. Root agent synthesizes all findings into comprehensive report
+
+### Agents
+
+| Agent | Type | Model | Purpose | Key Data Sources |
+|-------|------|-------|---------|------------------|
+| **hk_stock_research_agent** | Root | Gemini 2.5 Pro | Coordinates 5 sub-agents via transfer_to_agent() | N/A |
+| **market_data_agent** | Sub | Gemini 2.5 Flash | Real-time HKEX stock prices and indices | HKEX, Yahoo Finance HK, AAStocks |
+| **news_sentiment_agent** | Sub | Gemini 2.5 Flash | News aggregation and sentiment analysis | SCMP, Bloomberg HK, Reuters |
+| **financial_report_agent** | Sub | Gemini 2.5 Flash | Company financials and earnings analysis | HKEXnews, Company IR pages |
+| **regulatory_agent** | Sub | Gemini 2.5 Flash | HKEX announcements and SFC filings | HKEXnews, SFC |
+| **technical_analysis_agent** | Sub | Gemini 2.5 Flash | Chart patterns and trading signals | TradingView, Investing.com |
+
+### Example Queries
+
+- **Simple**: "What's the current price of Tencent (0700)?"
+- **Medium**: "Analyze sentiment around Alibaba (9988) this week"
+- **Complex**: "Provide a comprehensive analysis of Tencent including price, news, financials, and technical signals"
+- **Screening**: "Find oversold stocks (RSI < 30) in the Hang Seng Index"
+- **Comparative**: "Compare Tencent (0700) vs Alibaba (9988) across all metrics"
+
+### Documentation
+
+- **[ADK_MULTI_AGENT_GUIDE.md](ADK_MULTI_AGENT_GUIDE.md)** - Complete guide to the ADK multi-agent pattern implementation
+- **[DEMO_WORKFLOW.md](DEMO_WORKFLOW.md)** - Comprehensive demo scenarios showcasing sandbox MCP tool usage
+- **[SANDBOX_INTEGRATION.md](SANDBOX_INTEGRATION.md)** - Detailed sandbox integration guide
+- **[GEMINI.md](GEMINI.md)** - AI-assisted development guide
 
 ## Project Structure
 
@@ -9,17 +104,37 @@ This project is organized as follows:
 
 ```
 research-agent/
-├── app/                 # Core application code
-│   ├── agent.py         # Main agent logic
-│   ├── server.py        # FastAPI Backend server
-│   └── utils/           # Utility functions and helpers
-├── .cloudbuild/         # CI/CD pipeline configurations for Google Cloud Build
-├── deployment/          # Infrastructure and deployment scripts
-├── notebooks/           # Jupyter notebooks for prototyping and evaluation
-├── tests/               # Unit, integration, and load tests
-├── Makefile             # Makefile for common commands
-├── GEMINI.md            # AI-assisted development guide
-└── pyproject.toml       # Project dependencies and configuration
+├── app/                           # Core application code
+│   ├── agents/                    # Multi-agent system (ADK pattern)
+│   │   ├── __init__.py            # Agent exports
+│   │   ├── hk_stock_research_agent.py  # Root agent (Gemini 2.5 Pro) with sub_agents
+│   │   ├── market_data_agent.py   # Sub-agent: Market data specialist
+│   │   ├── news_sentiment_agent.py # Sub-agent: News sentiment specialist
+│   │   ├── financial_report_agent.py # Sub-agent: Financial analysis specialist
+│   │   ├── regulatory_agent.py    # Sub-agent: Regulatory monitoring specialist
+│   │   └── technical_analysis_agent.py # Sub-agent: Technical analysis specialist
+│   ├── agent.py                   # Legacy single agent (for backward compatibility)
+│   ├── server.py                  # FastAPI Backend server with multi-agent routing
+│   └── utils/                     # Utility functions and helpers
+│       ├── gcs.py                 # Google Cloud Storage utilities
+│       ├── tracing.py             # OpenTelemetry tracing
+│       ├── typing.py              # Pydantic models
+│       ├── vertex_ai_mcp_toolset.py # Vertex AI MCP tool compatibility
+│       └── schema_fixer.py        # JSON schema fixing
+├── .cloudbuild/                   # CI/CD pipeline configurations for Google Cloud Build
+├── deployment/                    # Infrastructure and deployment scripts
+├── notebooks/                     # Jupyter notebooks for prototyping and evaluation
+├── tests/                         # Unit, integration, and load tests
+│   ├── integration/
+│   │   ├── test_multi_agent.py    # Multi-agent system tests
+│   │   ├── test_agent.py          # Agent stream tests
+│   │   └── test_server_e2e.py     # End-to-end tests
+│   └── unit/
+├── Makefile                       # Makefile for common commands
+├── GEMINI.md                      # AI-assisted development guide
+├── DEMO_WORKFLOW.md               # Demo scenarios with sandbox tool usage
+├── SANDBOX_INTEGRATION.md         # Sandbox integration guide
+└── pyproject.toml                 # Project dependencies and configuration
 ```
 
 ## Requirements
@@ -66,6 +181,58 @@ This template follows a "bring your own agent" approach - you focus on your busi
 5. **Monitor:** Track performance and gather insights using Cloud Logging, Tracing, and the Looker Studio dashboard to iterate on your application.
 
 The project includes a `GEMINI.md` file that provides context for AI tools like Gemini CLI when asking questions about your template.
+
+
+## Multi-Agent System API
+
+The system exposes several REST API endpoints for interacting with the multi-agent system:
+
+### Endpoints
+
+#### List All Agents
+```bash
+GET http://localhost:8000/agents
+```
+
+Returns information about all 6 specialized agents, their capabilities, use cases, and data sources.
+
+#### Get Agent Details
+```bash
+GET http://localhost:8000/agents/{agent_name}
+```
+
+Available agent names:
+- `orchestrator_agent` - Coordinates all agents
+- `market_data_agent` - Real-time market data
+- `news_sentiment_agent` - News sentiment analysis
+- `financial_report_agent` - Financial analysis
+- `regulatory_agent` - Regulatory monitoring
+- `technical_analysis_agent` - Technical indicators
+
+#### Health Check
+```bash
+GET http://localhost:8000/health
+```
+
+Returns system health status and sandbox connection info.
+
+### Using the Multi-Agent System
+
+**Via Web UI** (Recommended):
+```bash
+make playground
+# Navigate to http://localhost:8501
+```
+
+**Via API**:
+The ADK automatically generates agent-specific endpoints. By default, queries are routed to the `hk_stock_research_agent` (root), which uses `transfer_to_agent()` to delegate to sub-agents.
+
+**Example Queries**:
+- "What's the price of Tencent (0700)?" → Root delegates to market_data_agent
+- "Analyze Tencent comprehensively" → Root coordinates all 5 sub-agents sequentially
+- "Find oversold stocks in HSI" → Root delegates to technical_analysis_agent + market_data_agent
+
+See [DEMO_WORKFLOW.md](DEMO_WORKFLOW.md) for detailed examples.
 
 
 ## Deployment
