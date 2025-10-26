@@ -25,7 +25,7 @@ SANDBOX_BASE_URL = os.getenv("SANDBOX_BASE_URL", "http://localhost:8080")
 
 news_sentiment_agent = Agent(
     name="news_sentiment_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""You analyze Hong Kong stock market news sentiment.
 
 **Your Role**: Collect news articles and determine market sentiment.

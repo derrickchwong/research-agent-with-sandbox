@@ -116,7 +116,7 @@ def list_agents() -> JSONResponse:
             {
                 "name": "market_data_agent",
                 "type": "specialist",
-                "model": "gemini-2.5-flash",
+                "model": "gemini-2.5-pro",
                 "description": "Real-time HKEX data, stock prices, indices (HSI, HSCEI, HSTECH)",
                 "use_cases": [
                     "Stock price queries",
@@ -129,7 +129,7 @@ def list_agents() -> JSONResponse:
             {
                 "name": "news_sentiment_agent",
                 "type": "specialist",
-                "model": "gemini-2.5-flash",
+                "model": "gemini-2.5-pro",
                 "description": "News aggregation and sentiment analysis for HK market",
                 "use_cases": [
                     "Market sentiment analysis",
@@ -142,7 +142,7 @@ def list_agents() -> JSONResponse:
             {
                 "name": "financial_report_agent",
                 "type": "specialist",
-                "model": "gemini-2.5-flash",
+                "model": "gemini-2.5-pro",
                 "description": "Company financials, earnings analysis, financial ratios",
                 "use_cases": [
                     "Quarterly/annual report analysis",
@@ -155,7 +155,7 @@ def list_agents() -> JSONResponse:
             {
                 "name": "regulatory_agent",
                 "type": "specialist",
-                "model": "gemini-2.5-flash",
+                "model": "gemini-2.5-pro",
                 "description": "HKEX announcements, SFC filings, regulatory monitoring",
                 "use_cases": [
                     "Corporate action monitoring",
@@ -168,7 +168,7 @@ def list_agents() -> JSONResponse:
             {
                 "name": "technical_analysis_agent",
                 "type": "specialist",
-                "model": "gemini-2.5-flash",
+                "model": "gemini-2.5-pro",
                 "description": "Chart patterns, technical indicators, trading signals",
                 "use_cases": [
                     "Technical indicator calculation (RSI, MACD, etc.)",

@@ -25,7 +25,7 @@ SANDBOX_BASE_URL = os.getenv("SANDBOX_BASE_URL", "http://localhost:8080")
 
 regulatory_agent = Agent(
     name="regulatory_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""You monitor Hong Kong stock market regulatory announcements.
 
 **Your Role**: Track HKEX disclosures, SFC filings, and material events.

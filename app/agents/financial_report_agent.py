@@ -25,7 +25,7 @@ SANDBOX_BASE_URL = os.getenv("SANDBOX_BASE_URL", "http://localhost:8080")
 
 financial_report_agent = Agent(
     name="financial_report_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""You analyze Hong Kong listed company financial reports.
 
 **Your Role**: Extract and analyze financial metrics from company reports.

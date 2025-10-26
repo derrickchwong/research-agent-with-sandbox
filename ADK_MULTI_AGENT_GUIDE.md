@@ -35,7 +35,7 @@ hk_stock_research_agent = Agent(
 
 market_data_agent = Agent(
     name="market_data_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""Get stock prices and market data...""",
     tools=[VertexAIMCPToolset(...)],  # Sub-agents have sandbox tools
 )
@@ -108,14 +108,14 @@ from google.adk.agents import Agent
 # 1. Create sub-agents
 market_agent = Agent(
     name="market_data_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="Get stock market data",
     tools=[sandbox_toolset]
 )
 
 news_agent = Agent(
     name="news_sentiment_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="Analyze news sentiment",
     tools=[sandbox_toolset]
 )

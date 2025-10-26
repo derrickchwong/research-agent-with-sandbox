@@ -25,7 +25,7 @@ SANDBOX_BASE_URL = os.getenv("SANDBOX_BASE_URL", "http://localhost:8080")
 
 technical_analysis_agent = Agent(
     name="technical_analysis_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""You perform technical analysis on Hong Kong stocks.
 
 **Your Role**: Calculate indicators and generate trading signals.

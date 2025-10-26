@@ -176,7 +176,7 @@ class TestMultiAgentSystem:
         # This is a basic test to ensure the agent can be invoked
         # In a real test, you would mock the sandbox tools
         assert market_data_agent.name == "market_data_agent"
-        assert market_data_agent.model == "gemini-2.5-flash"
+        assert market_data_agent.model == "gemini-2.5-pro"
 
     @pytest.mark.asyncio
     async def test_root_agent_coordination(self):

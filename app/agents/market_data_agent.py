@@ -25,7 +25,7 @@ SANDBOX_BASE_URL = os.getenv("SANDBOX_BASE_URL", "http://localhost:8080")
 
 market_data_agent = Agent(
     name="market_data_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""You retrieve real-time Hong Kong stock market data.
 
 **Your Role**: Get stock prices, market caps, trading volumes, and HKEX index data.

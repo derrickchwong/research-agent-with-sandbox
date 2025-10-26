@@ -87,7 +87,7 @@ Each sub-agent is defined in `app/agents/`:
 
 market_data_agent = Agent(
     name="market_data_agent",
-    model="gemini-2.5-flash",
+    model="gemini-2.5-pro",
     instruction="""Get HK stock prices and market data...""",
     tools=[VertexAIMCPToolset(...)]  # Sandbox MCP tools
 )
